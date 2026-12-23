@@ -53,12 +53,12 @@ table.people th,table.people td{padding-left:7px;padding-right:7px;font-size:14p
 pre{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 .nav{display:flex;gap:4px}.nav a{white-space:nowrap;padding:6px 12px;border-radius:8px;text-decoration:none;color:var(--soft)}.nav a:hover{background:var(--hover)}.nav a[aria-current]{color:var(--ink);font-weight:600;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
-table.heat{min-width:900px;table-layout:fixed;border-collapse:separate;border-spacing:2px}table.heat th,table.heat td{border:0;padding:0;vertical-align:middle;text-align:center;font-size:13px}table.heat .none{font-size:12px}table.heat th:first-child{width:76px;text-align:left;color:var(--ink)}
+table.heat{min-width:900px;table-layout:fixed;border-collapse:separate;border-spacing:2px}table.heat th,table.heat td{border:0;padding:0;vertical-align:middle;text-align:center;font-size:13px}table.heat .none{font-size:12px}table.heat .sumcell{padding:7px 0;font-size:14px;font-variant-numeric:tabular-nums}table.heat th:first-child{width:76px;text-align:left;color:var(--ink)}
 .cell{display:block;width:100%;border:0;border-radius:4px;padding:5px 0 3px;font-size:14px;line-height:1.2;font-variant-numeric:tabular-nums}.cell:hover{background-color:inherit;box-shadow:inset 0 0 0 2px var(--ink)}.cell[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}.cell small{display:block;font-size:11px;color:var(--soft)}
 .cell.few{border:1px dashed var(--soft);font-style:italic;padding:4px 0 2px}
 #tip{white-space:pre-line;position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:6px 10px;border-radius:6px;font-size:13px;z-index:9}
 </style><style id="simplecss"></style></head><body><main>
-<div class="row"><h1>Evony reports</h1><nav class="nav grow" aria-label="Pages"><a href="#" id="navlist">Reports</a><a href="#layers" id="navlayers">Tier performance</a></nav></div>
+<div class="row"><h1>Evony reports</h1><nav class="nav grow" aria-label="Pages"><a href="#" id="navlist">Reports</a><a href="#layers" id="navlayers">Tier performance</a><a href="#svs" id="navsvs">SvS scores</a></nav></div>
 <div id="view"></div></main><div id="tip" hidden></div>
 <script>
 const $=s=>document.querySelector(s), nf=new Intl.NumberFormat('en-US');
@@ -185,14 +185,32 @@ async function drawReport(id){let r;try{r=await api('data/report/'+encodeURIComp
  if(location.hash.slice(1)!==id)return;const at=r.attack;
  $('#view').replaceChildren(...[h('div',{class:'row',style:'margin-top:22px'},h('div',{class:'grow'},h('a',{href:'#'},'← All reports'),h('h2',{style:'font-size:20px;margin:6px 0 0'},r.title||'Battle report',at&&h('span',{class:'kind','data-tip':at.tip,'data-p':'attack'},at.name),h('span',{class:'types head'},typeTags(r))),h('div',{class:'soft','data-p':'result'},[r.result,r.timestamp].filter(Boolean).join(', '))),h('span',{'data-p':'status'},tag(r.status)),viewButtons()),
   h('div',{class:'two','data-p':'sides'},SIDES.map(s=>sideCard(r,s))),summaryCard(r),SIDES.map(s=>troopCard(r,s)),h('div',{class:'two wide','data-p':'tiers'},SIDES.map(s=>tierCard(r,s))),buffCard(r),h('p',{class:'small soft','data-p':'captured'},'Captured '+r.captured_at.replace('T',' '))].flat().filter(Boolean))}
-const FEW=3,TINY=1000,KINDS=['Ranged','Mounted','Ground','Siege'],LTYPES=['Ground','Ranged','Mounted','Siege'];
-const L={side:'defense',kind:null,battle:'',size:'',player:null,scale:'raw',pick:null};
+const PERIOD=14*864e5,MID=Date.UTC(2026,11,17,12),periodOf=r=>Math.round((secs(r)*1000-MID)/PERIOD);
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function days(rs){const d=rs.map(r=>r.timestamp.slice(0,10)).sort(),[a,b]=[d[0],d[d.length-1]].map(x=>x.split('-').map(Number)),my=x=>MONTHS[x[1]-1]+' '+x[0];
+ return a.join()===b.join()?`${a[2]} ${my(a)}`:my(a)===my(b)?`${a[2]} to ${b[2]} ${my(a)}`:`${a[2]} ${my(a)} to ${b[2]} ${my(b)}`}
+let svsOpen=null;
+function drawSvs(){const all=list.filter(r=>battle(r)==='svs'),ok=all.filter(r=>r.status==='ok'&&r.mine?.score!=null),review=all.filter(r=>r.status!=='ok').length,none=all.length-ok.length-review,by={};
+ for(const r of ok)(by[periodOf(r)]??=[]).push(r);
+ const keys=Object.keys(by).sort((a,b)=>b-a),body=h('tbody'),pts=(rs,s)=>{const x=rs.filter(r=>!s||r.mine.side===s);return x.length?full(x.reduce((a,r)=>a+r.mine.score,0)):'–'};
+ const cells=rs=>['defense','attack',''].map(s=>h('td',{class:'n'},s?pts(rs,s):h('b',{},pts(rs)))).concat(h('td',{class:'n'},(rs.every(r=>r.mine.given_exact)?'':'≈ ')+full(rs.reduce((a,r)=>a+r.mine.given,0)))),num=(n,w)=>n&&`${n} ${w}${n>1?'s':''}`;
+ svsOpen??=new Set(keys.slice(0,1));
+ function draw(focus){body.replaceChildren(...keys.flatMap(k=>{const rs=by[k].sort((a,b)=>b.timestamp.localeCompare(a.timestamp)),o=svsOpen.has(k),n=s=>rs.filter(r=>r.mine.side===s).length;
+   return[h('tr',{class:'l0'},h('td',{},h('button',{class:'link','aria-expanded':String(o),'data-k':k,onclick:()=>{o?svsOpen.delete(k):svsOpen.add(k);draw(k)}},(o?'▾ ':'▸ ')+days(rs))),h('td',{},[num(n('defense'),'defense'),num(n('attack'),'attack')].filter(Boolean).join(', ')),cells(rs)),
+    o&&rs.map(r=>h('tr',{class:'l1'},h('td',{},h('a',{href:'#'+r.id},r.timestamp)),h('td',{},(r.attack?r.attack.name:'Battle')+(r.mine.side==='defense'?' by '+who(r.attacker):' against '+who(r.defender))),cells([r])))].flat().filter(Boolean)}));
+  if(focus!=null)body.querySelector(`[data-k="${focus}"]`)?.focus()}
+ draw();const left=[review&&`${review} because ${review>1?'they need':'it needs'} review`,none&&`${none} because the game shows no score of ${ok[0]?.mine.player||'your'}${ok.length?"'s":''} own in ${none>1?'them':'it'}`].filter(Boolean);
+ $('#view').replaceChildren(h('section',{class:'card'},h('h2',{style:'margin:0'},'SvS scores'),
+  h('div',{class:'soft'},ok.length?`Points of ${ok[0].mine.player} in each SvS, from the game's own server war scores. Points of other players on the same side are not included.`:'No SvS scores yet. They show up here once an SvS report is stored.'),
+  ok.length?h('div',{class:'scroll',style:'margin-top:10px'},h('table',{class:'people'},h('thead',{},h('tr',{},h('th',{},'SvS'),h('th',{},'Reports'),['Defense points','Attack points','Total points','Points given'].map(x=>h('th',{class:'n'},x)))),body)):null,
+  ok.length?h('p',{class:'small soft',style:'margin:10px 0 0'},'Only stored reports count, so the real totals of an SvS can be higher. Points given are what '+ok[0].mine.player+' gave the enemy, subordinate cities included.'+(ok.some(r=>!r.mine.given_exact)?' Numbers with ≈ leave out troops that were saved from death, so the real numbers are higher.':'')+(left.length?` Left out: ${left.join(', ')}.`:'')):left.length?h('p',{class:'small soft'},`Left out: ${left.join(', ')}.`):null))}
+const FEW=3,TINY=1000,KINDS=['All','Ranged','Mounted','Ground','Siege'],LTYPES=['Ground','Ranged','Mounted','Siege'];
+const L={side:'defense',kind:null,battle:'',size:'',player:null,pick:null};
 const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length?s.length%2?s[m]:(s[m-1]+s[m])/2:null};
-const dec=v=>v==null?'':v>=10||v===0?nf.format(Math.round(v)):v<.1?'<0.1':v.toFixed(1),per=x=>1000*x.kills/x.initial;
+const dec=v=>v==null?'':v>=10||v===0?nf.format(Math.round(v)):v<.1?'<0.1':v.toFixed(1);
 function share(b,x,f){const t=b.layers.reduce((a,y)=>a+y[f],0);return t?100*x[f]/t:null}
-function relative(b,x){const m=median(b.layers.filter(y=>y.type===x.type).map(per));return m?per(x)/m:null}
 const METRICS=[
- {id:'kills',title:()=>L.scale==='raw'?'Kills per 1,000 troops':'Kills compared with the same type',note:()=>L.scale==='raw'?'How well a layer fights for its size.':'1 is the middle tier of that type in the same battle, 2 is twice as many kills per troop. Evens out bloodier and calmer battles.',color:'--def',get:(b,x)=>L.scale==='raw'?per(x):relative(b,x),show:dec},
+ {id:'kills',sum:true,title:()=>'Kills',note:()=>'Enemy troops each layer killed, added up over the battles.',color:'--def',get:(b,x)=>x.kills,show:short},
  {id:'loss',title:()=>'Losses',note:()=>L.side==='attack'?'Part of the layer that was killed or wounded. In attacks the game turns some deaths into survival, so a layer that fell completely can show less than 100%.':'Part of the layer that was killed or wounded.',color:'--bad',max:100,get:(b,x)=>100*x.lost/x.initial,show:v=>dec(v)+'%'},
  {id:'lshare',title:()=>'Share of your losses',note:()=>'Which layers take the damage for the rest.',color:'--bad',max:100,get:(b,x)=>share(b,x,'lost'),show:v=>dec(v)+'%'},
  {id:'kshare',title:()=>'Share of your kills',note:()=>'Where your kills come from.',color:'--def',max:100,get:(b,x)=>share(b,x,'kills'),show:v=>dec(v)+'%'}];
@@ -210,36 +228,38 @@ async function drawLayers(){let all;const here=()=>location.hash==='#layers';try
  const pickBox=(label,key,opts)=>h('select',{'aria-label':label,onchange:e=>{L[key]=e.target.value;L.pick=null;draw()}},opts.map(([v,t])=>h('option',{value:v,selected:L[key]===v},t)));
  function draw(focus){
   const mine=good.filter(b=>b.player===L.player),base=mine.filter(b=>(!L.battle||b.battle===L.battle)&&(!L.size||(L.size==='rally')===b.rally)),kinds=count(base,b=>b.kind);
-  if(!L.kind||!mine.some(b=>b.kind===L.kind))L.kind=most(count(mine,b=>b.kind));
-  const bs=base.filter(b=>b.kind===L.kind),top=Math.max(0,...bs.flatMap(b=>b.layers.map(x=>x.tier))),tiers=Array.from({length:top},(_,i)=>top-i);
+  const isKind=(b,k)=>k==='All'||b.kind===k;
+  if(!L.kind||!mine.some(b=>isKind(b,L.kind)))L.kind=most(count(mine,b=>b.kind));
+  const bs=base.filter(b=>isKind(b,L.kind)),top=Math.max(0,...bs.flatMap(b=>b.layers.map(x=>x.tier))),tiers=Array.from({length:top},(_,i)=>top-i);
   const times=bs.map(secs).sort((a,b)=>a-b),occ=times.filter((t,i)=>!i||t-times[i-1]>=GAP).length,pl=plural;
   const cellsOf=(t,k)=>bs.flatMap(b=>b.layers.filter(x=>x.type===t&&x.tier===k).map(x=>({b,x})));
   const whyEmpty=(t,k)=>{if(attack)return'you sent none.';const who=[...new Set(bs.flatMap(b=>b.helpers.filter(x=>x.type===t&&x.tier===k).map(x=>x.name||'Unknown')))];return who.length?`none of your own troops, only reinforcements from ${who.join(', ')}. This page leaves reinforcements out.`:'no troops of your own or from reinforcements.'};
   const spans=ks=>{const o=[];for(const k of[...ks].sort((a,b)=>a-b)){const e=o[o.length-1];e&&e[1]===k-1?e[1]=k:o.push([k,k])}return o.map(([a,b])=>a===b?'T'+a:`T${a}–T${b}`).join(', ')};
   const empty=()=>LTYPES.flatMap(t=>{const by={};for(const k of tiers)if(!cellsOf(t,k).length)(by[whyEmpty(t,k)]??=[]).push(k);return Object.entries(by).map(([w,ks])=>h('p',{style:'margin:6px 0 0'},h('b',{},`${t} ${spans(ks)}: `),w))});
-  const grid=m=>{const v={};for(const t of LTYPES)for(const k of tiers){const a=cellsOf(t,k).map(({b,x})=>m.get(b,x)).filter(y=>y!=null);if(a.length)v[t+k]=[median(a),a.length,median(cellsOf(t,k).map(c=>c.x.initial))<TINY]}
+  const grid=m=>{const v={};for(const t of LTYPES)for(const k of tiers){const a=cellsOf(t,k).map(({b,x})=>m.get(b,x)).filter(y=>y!=null);if(a.length)v[t+k]=[m.sum?a.reduce((p,q)=>p+q,0):median(a),a.length,!m.sum&&median(cellsOf(t,k).map(c=>c.x.initial))<TINY]}
    const max=m.max||Math.max(0,...Object.values(v).map(a=>a[0]))||1;
-   return h('section',{class:'card'},h('div',{class:'row'},h('div',{class:'grow',style:'min-width:240px'},h('h2',{style:'margin:0'},m.title()),h('div',{class:'small soft'},m.note())),
-     m.id==='kills'&&h('div',{class:'views',role:'group','aria-label':'Kills shown as'},[['raw','Per 1,000'],['rel','Against its type']].map(([s,n])=>h('button',{'aria-pressed':String(L.scale===s),onclick:()=>{L.scale=s;draw()}},n)))),
+   return h('section',{class:'card'},h('div',{class:'row'},h('div',{class:'grow',style:'min-width:240px'},h('h2',{style:'margin:0'},m.title()),h('div',{class:'small soft'},m.note()))),
     h('div',{class:'scroll',style:'margin-top:10px'},h('table',{class:'heat'},h('thead',{},h('tr',{},h('th'),tiers.map(k=>h('th',{scope:'col'},'T'+k)))),h('tbody',{},LTYPES.map(t=>h('tr',{},h('th',{scope:'row'},t),tiers.map(k=>{const c=v[t+k];if(!c)return h('td',{class:'soft none','data-tip':`${t} T${k}: ${whyEmpty(t,k)}`},'none');const id=t+' '+k;
-     return h('td',{},h('button',{class:c[1]<FEW||c[2]?'cell few':'cell','data-c':m.id+id,'aria-pressed':String(L.pick===id),'aria-label':`${t} T${k}: ${m.show(c[0])}, ${pl(c[1],'battle')}${c[2]?', very few troops':''}`,'data-tip':`${t} T${k}: ${m.show(c[0])}, from ${pl(c[1],'battle')}.${c[2]?' Very few troops, so rates mean little.':''} Click for each battle.`,
-      style:`background:color-mix(in srgb,var(${m.color}) ${Math.round(50*Math.sqrt(Math.min(1,c[0]/max)))}%,var(--card))`,onclick:()=>{L.pick=L.pick===id?null:id;draw(m.id+id);if(L.pick)$('#layer')?.scrollIntoView({block:'nearest'})}},m.show(c[0]),h('small',{},c[1]+(c[2]?' · tiny':''))))})))))))};
+     return h('td',{},h('button',{class:!m.sum&&(c[1]<FEW||c[2])?'cell few':'cell','data-c':m.id+id,'aria-pressed':String(L.pick===id),'aria-label':`${t} T${k}: ${m.sum?full(c[0]):m.show(c[0])}, ${pl(c[1],'battle')}${c[2]?', very few troops':''}`,'data-tip':`${t} T${k}: ${m.sum?full(c[0])+' kills':m.show(c[0])}, from ${pl(c[1],'battle')}.${c[2]?' Very few troops, so rates mean little.':''} Click for each battle.`,
+      style:`background:color-mix(in srgb,var(${m.color}) ${Math.round(50*Math.sqrt(Math.min(1,c[0]/max)))}%,var(--card))`,onclick:()=>{L.pick=L.pick===id?null:id;draw(m.id+id);if(L.pick)$('#layer')?.scrollIntoView({block:'nearest'})}},m.show(c[0]),h('small',{},c[1]+(c[2]?' · tiny':''))))}))),
+    m.sum&&h('tr',{},h('th',{scope:'row'},'All types'),tiers.map(k=>{const n=LTYPES.reduce((a,t)=>a+(v[t+k]?.[0]||0),0);return h('td',{class:'sumcell','data-tip':`T${k}, all four types: ${full(n)} kills`},h('b',{},m.show(n)))}))))))};
   const detail=()=>{if(!L.pick)return null;const[t,k]=L.pick.split(' '),cs=cellsOf(t,+k);if(!cs.length)return null;
-   return h('section',{class:'card',id:'layer'},h('div',{class:'row'},h('h2',{class:'grow',style:'margin:0'},`${t} T${k} in each battle`),h('button',{onclick:()=>{L.pick=null;draw()}},'Close')),h('div',{class:'scroll'},h('table',{},h('thead',{},h('tr',{},['Date',attack?'Defender':'Attacker','Initial','Lost','Losses','Kills','Per 1,000'].map((x,i)=>h('th',{class:i>1?'n':null},x)))),
-    h('tbody',{},cs.map(({b,x})=>h('tr',{},h('td',{},h('a',{href:'#'+b.id},b.timestamp)),h('td',{},b.enemy||'Unknown'),[full(x.initial)+(x.initial<TINY?' (tiny)':''),full(x.lost),dec(100*x.lost/x.initial)+'%',full(x.kills),dec(per(x))].map(y=>h('td',{class:'n'},y))))))))};
+   return h('section',{class:'card',id:'layer'},h('div',{class:'row'},h('h2',{class:'grow',style:'margin:0'},`${t} T${k} in each battle`),h('button',{onclick:()=>{L.pick=null;draw()}},'Close')),h('div',{class:'scroll'},h('table',{},h('thead',{},h('tr',{},['Date',attack?'Defender':'Attacker','Initial','Lost','Losses','Kills'].map((x,i)=>h('th',{class:i>1?'n':null},x)))),
+    h('tbody',{},cs.map(({b,x})=>h('tr',{},h('td',{},h('a',{href:'#'+b.id},b.timestamp)),h('td',{},b.enemy||'Unknown'),[full(x.initial)+(x.initial<TINY?' (tiny)':''),full(x.lost),dec(100*x.lost/x.initial)+'%',full(x.kills)].map(y=>h('td',{class:'n'},y)))),cs.length>1&&h('tr',{},h('th',{scope:'row',colspan:5},'Total kills'),h('td',{class:'n'},h('b',{},full(cs.reduce((a,{x})=>a+x.kills,0)))))))))};
   box.replaceChildren(...[h('section',{class:'card'},h('div',{class:'row'},h('div',{class:'grow',style:'min-width:240px'},h('h2',{style:'margin:0'},'Tier performance'),h('div',{class:'soft'},attack?`Troops of ${L.player||'Unknown'} when attacking, without the other rally members. Defense reports are never included.`:`Troops of ${L.player||'Unknown'} when defending, without reinforcements. Attack reports are never included.`)),toggle()),
-   h('div',{class:'row',style:'margin-top:14px'},h('span',{},attack?'You sent mostly':'Attacked by'),h('div',{class:'views',role:'group','aria-label':attack?'Troop type you sent':'Attack type'},KINDS.map(k=>h('button',{'aria-pressed':String(k===L.kind),disabled:!mine.some(b=>b.kind===k),onclick:()=>{L.kind=k;L.pick=null;draw()}},`${k} (${kinds[k]||0})`))),h('span',{class:'grow'}),
+   h('div',{class:'row',style:'margin-top:14px'},h('span',{},attack?'You sent mostly':'Attacked by'),h('div',{class:'views',role:'group','aria-label':attack?'Troop type you sent':'Attack type'},KINDS.filter(k=>!attack||k!=='All').map(k=>h('button',{'aria-pressed':String(k===L.kind),disabled:!mine.some(b=>isKind(b,k)),onclick:()=>{L.kind=k;L.pick=null;draw()}},`${k} (${k==='All'?base.length:kinds[k]||0})`))),h('span',{class:'grow'}),
     Object.keys(players).length>1&&pickBox('Player','player',Object.keys(players).map(p=>[p,`${p} (${players[p]})`])),
     pickBox('Battle type','battle',[['','All battles'],...Object.entries(TYPES).filter(([v])=>v===L.battle||mine.some(b=>b.battle===v))]),pickBox('Solo or rally','size',[['','Solo and rally'],['solo','Solo only'],['rally','Rally only']])),
    h('p',{style:'margin:14px 0 0'},bs.length?[h('b',{},pl(bs.length,'battle')),occ<bs.length?` on ${pl(occ,'separate occasion')}. ${attack?'Attacks':'Hits'} less than 2 minutes apart count as one occasion${attack?'':', because each starts with what the last one left'}.`:'.',bs.length<FEW?` Too few to show a pattern: ${bs.length===1?'the numbers below describe that one battle':'the numbers below can still change a lot'}.`:'']:`No stored ${L.side} matches these filters.`),
+   L.kind==='All'&&Object.keys(kinds).length>1&&h('p',{style:'margin:6px 0 0'},`All mixes ${KINDS.filter(k=>kinds[k]).map(k=>`${kinds[k]} ${k.toLowerCase()}`).join(', ')}. The numbers lean towards the type with the most battles, so pick a type to see how much it matters.`),
    empty(),
-   h('p',{class:'small soft',style:'margin:6px 0 0'},`Each cell is the middle value across battles, and the small number is how many battles it rests on. Dashed cells rest on fewer than ${FEW}, or are marked tiny because the layer usually had under ${nf.format(TINY)} troops, so don't trust them yet.`),
+   h('p',{class:'small soft',style:'margin:6px 0 0'},`Kills are totals over the battles shown. In the other charts each cell is the middle value across battles. The small number is how many battles a cell rests on. Dashed cells rest on fewer than ${FEW}, or are marked tiny because the layer usually had under ${nf.format(TINY)} troops, so don't trust them yet.`),
    ...skipped()),
    ...(bs.length?[grid(METRICS[0]),grid(METRICS[1]),detail(),grid(METRICS[2]),grid(METRICS[3])]:[])].filter(Boolean));
   if(focus)[...box.querySelectorAll('.cell')].find(e=>e.dataset.c===focus)?.focus({preventScroll:true})}
  draw()}
  show();$('#view').replaceChildren(box)}
-function route(){const id=decodeURIComponent(location.hash.slice(1));$('#navlist').ariaCurrent=id!=='layers'?'page':null;$('#navlayers').ariaCurrent=id==='layers'?'page':null;id==='layers'?drawLayers():id?drawReport(id):drawList()}
+function route(){const id=decodeURIComponent(location.hash.slice(1));$('#navlist').ariaCurrent=['layers','svs'].includes(id)?null:'page';$('#navlayers').ariaCurrent=id==='layers'?'page':null;$('#navsvs').ariaCurrent=id==='svs'?'page':null;id==='layers'?drawLayers():id==='svs'?drawSvs():id?drawReport(id):drawList()}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 applyView();load();
 </script></body></html>
