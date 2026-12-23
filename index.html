@@ -47,7 +47,7 @@ table.buffs{table-layout:fixed;min-width:1080px}table.buffs .n{text-align:left}t
 th.sec{color:var(--ink);font-weight:600;padding-top:18px}table.sum td,table.sum .n{padding-top:5px;padding-bottom:5px}
 .tier td{background:var(--page);font-size:14px}.tier td:first-child{padding-left:34px}
 table.people th,table.people td{padding-left:7px;padding-right:7px;font-size:14px}table.people th{font-size:13px}.l1 td{background:var(--page)}.l2 td{background:var(--page);color:var(--soft)}.l1 td:first-child{padding-left:28px}.l2 td:first-child{padding-left:52px}table.people .link{font-size:inherit}.l0 .link{font-weight:600}
-:root{--c-surv:#00b894;--c-kill:#f2a600;--c-fall:#ec4647}@media(prefers-color-scheme:dark){:root{--c-surv:#00a888;--c-kill:#d28e05;--c-fall:#eb6263}}
+:root{--c-surv:#00b894;--c-kill:#f2a600;--c-fall:#ec4647;--c-pts:#6a4ce2}@media(prefers-color-scheme:dark){:root{--c-surv:#00a888;--c-kill:#d28e05;--c-fall:#eb6263;--c-pts:#9887ef}}
 .tierchart{display:block;width:100%;max-width:820px;margin:6px auto 0}.tierchart text{fill:var(--soft);font-size:12px}.tierchart .grid{stroke:var(--line)}.tierchart .pt{stroke:var(--card);stroke-width:1.5}.col line{stroke:var(--soft);opacity:0}.col rect{fill:transparent}.col:hover line{opacity:.7}
 .keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}.keys span{display:inline-flex;align-items:center;gap:6px}
 pre{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
@@ -117,21 +117,28 @@ function sideCard(r,s){const d=r[s],t={};for(const f of[...FORCE,'deserter'])t[f
   score(r,s,BOTH)!=null&&h('div',{class:leads(r,s,BOTH)?'score win':'score','data-p':'sides.score','data-tip':BOTH.map((x,i)=>['Main army ','reinforcements '][i]+full(r[s][x]?.server_war_scores)).join(', ')},h('span',{},'Combined server war scores'),h('b',{},full(score(r,s,BOTH)))),
   h('div',{class:'bar','data-p':'sides.bar',role:'img','aria-label':OUT.map(([f,l])=>`${l} ${pct(t[f],all)}`).join(', ')},OUT.filter(([f])=>t[f]).map(([f,l,c])=>h('span',{style:`flex:${t[f]/all} 0 0;background:${c}`,'data-tip':`${l}: ${full(t[f])} (${pct(t[f],all)})`}))),
   h('div',{class:'legend'},OUT.map(([f,l,c])=>{const p='sides.'+f;return[h('span',{class:'dot',style:'background:'+c,'data-p':p}),h('span',{'data-p':p},l),h('span',{class:'n','data-p':p},full(t[f])),h('span',{class:'n soft','data-p':p},pct(t[f],all))]}),t.deserter>0&&['','Deserters',full(t.deserter),pct(t.deserter,all)].map((x,i)=>h('span',{class:['','','n','n soft'][i],'data-p':'sides.deserter'},x)),['','Total troops',full(all),''].map((x,i)=>h('span',{class:i===2?'n':null,'data-p':'sides.total'},x))))}
-const SUMMARY=[['summary','Main army',[['server_war_scores','Server war scores'],['total_troops','Total troops'],['survived','Survived'],['wounded','Wounded'],['killed','Killed'],['deserter','Deserters'],['captured','Captured'],['lost_power','Lost power'],['holy_palace_troop_soul','Holy Palace troop soul'],['turned_death_to_survival','Turned death to survival'],['turned_death_to_wounded','Turned death to wounded']]],
- ['reinforcements','Reinforcements',[['server_war_scores','Server war scores'],['troop_amount','Total troops'],['survived','Survived'],['wounded','Wounded'],['killed','Killed'],['deserter','Deserters'],['lost_power','Lost power'],['holy_palace_troop_soul','Holy Palace troop soul']]],
+const SUMMARY=[['summary','Main army (leader only)',[['server_war_scores','Server war scores'],['total_troops','Total troops'],['survived','Survived'],['wounded','Wounded'],['killed','Killed'],['deserter','Deserters'],['captured','Captured'],['lost_power','Lost power'],['holy_palace_troop_soul','Holy Palace troop soul'],['turned_death_to_survival','Turned death to survival'],['turned_death_to_wounded','Turned death to wounded']]],
+ ['reinforcements','Reinforcements (all other players)',[['server_war_scores','Server war scores'],['troop_amount','Total troops'],['survived','Survived'],['wounded','Wounded'],['killed','Killed'],['deserter','Deserters'],['lost_power','Lost power'],['holy_palace_troop_soul','Holy Palace troop soul']]],
  ['main_general','Main general',[['name','Name'],['level','Level'],['power','Power'],['star_level','Stars'],['status','Status']]],
  ['assistant_general','Assistant general',[['name','Name'],['level','Level'],['power','Power'],['star_level','Stars'],['status','Status']]]];
 function summaryCard(r){return h('section',{class:'card','data-p':'summary'},h('h2',{style:'margin:0 0 4px'},'Summary'),h('div',{class:'scroll'},h('table',{class:'sum'},h('thead',{},h('tr',{},h('th'),SIDES.map(s=>h('th',{class:'n'},h('span',{class:'dot',style:'background:'+COL[s]}),cap1(s))))),
  SUMMARY.filter(([sec])=>SIDES.some(s=>Object.keys(r[s][sec]||{}).length)).map(([sec,title,fs])=>h('tbody',{'data-p':'summary.'+sec},h('tr',{},h('th',{class:'sec',colspan:3,scope:'rowgroup'},title)),fs.filter(([f])=>SIDES.some(s=>r[s][sec]?.[f]!=null)).map(([f,l])=>h('tr',{'data-p':`summary.${sec}.${f}`},h('td',{},l),SIDES.map(s=>h('td',{class:f==='server_war_scores'&&leads(r,s,[sec])?'n win':'n'},full(r[s][sec]?.[f]))))))))))}
 const ORDER=['Ground Troop','Ranged Troop','Mounted Troop','Siege Machine'];
+const SHOW_POINTS=true;
+const POINTS=[0,1,3,5,8,11,15,19,23,27,32,38,45,52,60,70,80,125];
 const isTroop=u=>u.category==='troop',fallen=us=>sum(us,'wounded')+sum(us,'killed');
+const hasPoints=r=>SHOW_POINTS&&battle(r)==='svs';
+const given=us=>us.filter(isTroop).reduce((a,u)=>a+((u.wounded||0)+(u.killed||0))*(POINTS[u.tier]||0),0);
 const troopsOf=(r,s)=>r[s].players.flatMap(p=>p.units).filter(isTroop);
-function troopCard(r,s){const own=p=>p.units.filter(u=>u.category!=='trap'),ps=r[s].players;
+const perKill=(r,s)=>{const foe=troopsOf(r,SIDES[1-SIDES.indexOf(s)]),n=fallen(foe);return n?given(foe)/n:0};
+function troopCard(r,s){const own=p=>p.units.filter(u=>u.category!=='trap'),ps=r[s].players,rate=perKill(r,s),scored=hasPoints(r);
  const any=f=>SIDES.some(x=>r[x].players.some(p=>own(p).some(u=>u[f]))),start=us=>['survived','wounded','killed','deserter'].reduce((a,g)=>a+sum(us,g),0);
  const cnt=us=>us.length&&us.every(u=>u.category==='tower')&&!us.player?us:us.filter(isTroop),COLS=[['initial','Initial',us=>full(start(cnt(us)))],['survived','Survived',us=>full(sum(cnt(us),'survived'))],
   any('wounded')&&['wounded','Wounded',us=>full(sum(cnt(us),'wounded'))],any('killed')&&['killed','Killed',us=>full(sum(cnt(us),'killed'))],['rate','Survival rate',us=>us.some(isTroop)?pct(sum(cnt(us),'survived'),start(cnt(us))):'–'],
-  ['killing','Kills',us=>full(sum(us,'killing'))],['ratio','Kills per troop',us=>us.some(isTroop)&&start(cnt(us))?(sum(us,'killing')/start(cnt(us))).toFixed(2):'–']].filter(Boolean);
- const people=[...(ps.length>1?[['Whole army','all players',ps.flatMap(own)]]:[]),...ps.map((p,i)=>[p.name||'Unknown',i?'reinforcement':'leader',Object.assign(own(p),{player:true})])];
+  ['killing','Kills',us=>full(sum(us,'killing'))],['ratio','Kills per troop',us=>us.some(isTroop)&&start(cnt(us))?(sum(us,'killing')/start(cnt(us))).toFixed(2):'–'],
+  scored&&['received','Points received',us=>us.real!=null?full(us.real):'≈ '+full(Math.round(sum(us,'killing')*rate))],scored&&['given','Points given',us=>full(given(us))]].filter(Boolean);
+ const real=i=>i<0?score(r,s,BOTH):i===0?score(r,s,['summary']):ps.length===2?score(r,s,['reinforcements']):null;
+ const people=[...(ps.length>1?[['Whole army','all players',Object.assign(ps.flatMap(own),{real:real(-1)})]]:[]),...ps.map((p,i)=>[p.name||'Unknown',i?'reinforcement':'leader',Object.assign(own(p),{player:true,real:real(i)})])];
  const body=h('tbody'),open=new Set(ps.length>1?[]:['0']);
  function draw(focus){const out=[],cells=us=>COLS.map(([f,,get])=>h('td',{class:'n','data-p':'troops.'+f},get(us)));
   const row=(key,label,note,us,level,more,p)=>{const o=open.has(key);out.push(h('tr',{class:'l'+level,'data-p':p},h('td',{},more?h('button',{class:'link','aria-expanded':String(o),'data-k':key,onclick:()=>{o?open.delete(key):open.add(key);draw(key)}},(o?'▾ ':'▸ ')+label):label,note&&h('span',{class:'soft small'},' '+note)),cells(us)));return o};
@@ -141,26 +148,27 @@ function troopCard(r,s){const own=p=>p.units.filter(u=>u.category!=='trap'),ps=r
   body.replaceChildren(...out);if(focus!=null)[...body.querySelectorAll('.link')].find(b=>b.dataset.k===focus)?.focus()}
  draw();return h('section',{class:'card','data-p':'troops'},h('h3',{style:'margin-bottom:8px'},h('span',{class:'dot',style:'background:'+COL[s]}),cap1(s)+' troops'),
   troopsOf(r,s).length?null:h('p',{class:'soft'},'No troops'),
-  h('div',{class:'scroll'},h('table',{class:'people'},h('thead',{},h('tr',{},h('th',{},'Player'),COLS.map(([f,l])=>h('th',{class:'n','data-p':'troops.'+f},l)))),body)))}
+  h('div',{class:'scroll'},h('table',{class:'people'},h('thead',{},h('tr',{},h('th',{},'Player'),COLS.map(([f,l])=>h('th',{class:'n','data-p':'troops.'+f},l)))),body)),
+  scored&&h('p',{class:'small soft',style:'margin:10px 0 0','data-p':'troops.note'},'Points given come from this side\'s wounded and killed troops. Points received are the game\'s real server war scores for the whole army, the leader and a single reinforcement. Numbers with ≈ are estimates, where each kill counts as an average fallen troop of the other side. They can be far off and don\'t add up exactly to the real scores.'))}
 function svg(tag,a,...kids){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(a||{}))if(v!=null)e.setAttribute(k,v);e.append(...kids.flat(9).filter(x=>x!=null&&x!==false));return e}
-const LINES=[['survived','Survived','var(--c-surv)','circle'],['kills','Kills','var(--c-kill)','up'],['fallen','Fallen','var(--c-fall)','diamond']];
-const MARK={circle:(x,y)=>`M${x-4} ${y}a4 4 0 1 0 8 0a4 4 0 1 0-8 0`,up:(x,y)=>`M${x} ${y-5}l5 9h-10z`,diamond:(x,y)=>`M${x} ${y-5.5}l5.5 5.5l-5.5 5.5l-5.5-5.5z`};
+const LINES=[['survived','Survived','var(--c-surv)','circle'],['kills','Kills','var(--c-kill)','up'],['fallen','Fallen','var(--c-fall)','diamond'],['given','Points given','var(--c-pts)','square']];
+const MARK={circle:(x,y)=>`M${x-4} ${y}a4 4 0 1 0 8 0a4 4 0 1 0-8 0`,up:(x,y)=>`M${x} ${y-5}l5 9h-10z`,diamond:(x,y)=>`M${x} ${y-5.5}l5.5 5.5l-5.5 5.5l-5.5-5.5z`,square:(x,y)=>`M${x-4} ${y-4}h8v8h-8z`};
 const axisTop=m=>{const raw=(m||1)/5,p=10**Math.floor(Math.log10(raw));return 5*p*[1,1.5,2,2.5,3,4,5,6,8,10].find(k=>k*p>=raw*.9999)};
-function tierCard(r,s){const us=troopsOf(r,s),by=n=>{const x=us.filter(u=>u.tier===n);return{tier:n,survived:sum(x,'survived'),kills:sum(x,'killing'),fallen:fallen(x)}};
+function tierCard(r,s){const us=troopsOf(r,s),scored=hasPoints(r),by=n=>{const x=us.filter(u=>u.tier===n);return{tier:n,survived:sum(x,'survived'),kills:sum(x,'killing'),fallen:fallen(x),given:scored?given(x):0}};
  const head=h('h3',{class:'grow'},h('span',{class:'dot',style:'background:'+COL[s]}),cap1(s)+', details by tier'),known=us.map(u=>u.tier).filter(n=>n>0);
  if(!known.length)return h('section',{class:'card','data-p':'tiers'},head,h('p',{class:'soft'},'No troops'));
  const lo=Math.min(...known),hi=Math.max(...known),all=Array.from({length:hi-lo+1},(_,i)=>by(lo+i)),peak=d=>Math.max(...d.map(x=>Math.max(x.survived,x.kills,x.fallen)));
  const huge=lo===1&&all.length>2&&peak(all.slice(0,1))>4*peak(all.slice(1));let with1=!huge;
- const box=h('div'),note=h('p',{class:'small soft',style:'margin:6px 0 0'}),btn=huge&&h('button',{onclick:()=>{with1=!with1;draw()}});
- function draw(){const d=with1?all:all.slice(1),W=560,H=320,L=52,R=14,T=26,B=40,top=axisTop(peak(d)),x=i=>L+14+(W-L-R-28)*(d.length>1?i/(d.length-1):.5),y=v=>H-B-(H-T-B)*v/top,step=(W-L-R-28)/Math.max(1,d.length-1);
+ const lines=LINES.filter(l=>scored||l[0]!=='given'),box=h('div'),note=h('p',{class:'small soft',style:'margin:6px 0 0'}),btn=huge&&h('button',{onclick:()=>{with1=!with1;draw()}});
+ function draw(){const d=with1?all:all.slice(1),W=560,H=320,L=52,R=scored?54:14,T=26,B=40,top=axisTop(peak(d)),top2=axisTop(Math.max(...d.map(x=>x.given))),x=i=>L+14+(W-L-R-28)*(d.length>1?i/(d.length-1):.5),y=(v,f)=>H-B-(H-T-B)*v/(f==='given'?top2:top),step=(W-L-R-28)/Math.max(1,d.length-1);
   box.replaceChildren(svg('svg',{viewBox:`0 0 ${W} ${H}`,class:'tierchart',role:'img','aria-label':`${cap1(s)}, details by tier. The same numbers are in the troops table when you open a player and a troop type.`},
-   [0,1,2,3,4,5].map(k=>{const yy=H-B-(H-T-B)*k/5;return[svg('line',{x1:L,x2:W-R,y1:yy,y2:yy,class:'grid'}),svg('text',{x:L-7,y:yy+4,'text-anchor':'end'},short(top*k/5))]}),
-   svg('text',{x:4,y:13},'Troops'),
+   [0,1,2,3,4,5].map(k=>{const yy=H-B-(H-T-B)*k/5;return[svg('line',{x1:L,x2:W-R,y1:yy,y2:yy,class:'grid'}),svg('text',{x:L-7,y:yy+4,'text-anchor':'end'},short(top*k/5)),scored&&svg('text',{x:W-R+7,y:yy+4},short(+(top2*k/5).toPrecision(3)))]}),
+   svg('text',{x:4,y:13},'Troops'),scored&&svg('text',{x:W-4,y:13,'text-anchor':'end'},'Points given (dashed)'),
    d.map((o,i)=>svg('text',{x:x(i),y:H-B+18,'text-anchor':'middle'},'T'+o.tier)),svg('text',{x:(L+W-R)/2,y:H-4,'text-anchor':'middle'},'Tier'),
-   LINES.map(([f,,c,m])=>[svg('path',{d:d.map((o,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(o[f]).toFixed(1)).join(''),fill:'none',stroke:c,'stroke-width':2,'stroke-linejoin':'round'}),d.map((o,i)=>svg('path',{d:MARK[m](+x(i).toFixed(1),+y(o[f]).toFixed(1)),fill:c,class:'pt'}))]),
-   d.map((o,i)=>svg('g',{class:'col'},svg('line',{x1:x(i),x2:x(i),y1:T,y2:H-B}),svg('rect',{x:x(i)-step/2,y:T,width:step,height:H-T-B+22,'data-tip':[`Tier ${o.tier}`,...LINES.map(([f,l])=>`${l}: ${full(o[f])}`)].join('\n')})))));
-  if(btn){btn.textContent=with1?'Leave out T1':'Show T1';const t=all[0];note.textContent=with1?'':`T1 is left out so the other tiers can be read. T1: ${full(t.survived)} survived, ${full(t.kills)} kills, ${full(t.fallen)} fallen.`}}
- draw();return h('section',{class:'card','data-p':'tiers'},h('div',{class:'row'},head,btn),h('div',{class:'keys small'},LINES.map(([,l,c,m])=>h('span',{},svg('svg',{width:22,height:12,viewBox:'0 0 22 12','aria-hidden':'true'},svg('path',{d:'M0 6H22',stroke:c,'stroke-width':2}),svg('path',{d:MARK[m](11,6),fill:c})),l))),box,note)}
+   lines.map(([f,,c,m])=>[svg('path',{d:d.map((o,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(o[f],f).toFixed(1)).join(''),fill:'none',stroke:c,'stroke-width':2,'stroke-linejoin':'round','stroke-dasharray':f==='given'?'6 4':null}),d.map((o,i)=>svg('path',{d:MARK[m](+x(i).toFixed(1),+y(o[f],f).toFixed(1)),fill:c,class:'pt'}))]),
+   d.map((o,i)=>svg('g',{class:'col'},svg('line',{x1:x(i),x2:x(i),y1:T,y2:H-B}),svg('rect',{x:x(i)-step/2,y:T,width:step,height:H-T-B+22,'data-tip':[`Tier ${o.tier}`,...lines.map(([f,l])=>`${l}: ${full(o[f])}`)].join('\n')})))));
+  if(btn){btn.textContent=with1?'Leave out T1':'Show T1';const t=all[0];note.textContent=with1?'':`T1 is left out so the other tiers can be read. T1: ${full(t.survived)} survived, ${full(t.kills)} kills, ${full(t.fallen)} fallen${scored?`, ${full(t.given)} points given`:''}.`}}
+ draw();return h('section',{class:'card','data-p':'tiers'},h('div',{class:'row'},head,btn),h('div',{class:'keys small'},lines.map(([,l,c,m])=>h('span',{},svg('svg',{width:22,height:12,viewBox:'0 0 22 12','aria-hidden':'true'},svg('path',{d:'M0 6H22',stroke:c,'stroke-width':2,'stroke-dasharray':m==='square'?'5 3':null}),svg('path',{d:MARK[m](11,6),fill:c})),l))),box,note)}
 const actual=(buff,debuff)=>Math.max(buff+debuff,buff-Math.abs(buff)/2);
 function buffCard(r){const get=(s,sec,u,st)=>r[s].buffs.find(b=>b.section===sec&&b.unit===u&&b.stat===st)?.percent,f=v=>v==null?'–':(v>0?'+':'')+nf.format(v)+'%';
  const P=st=>({'data-p':'buffs.'+st}),part=(sec,title,note)=>h('div',P(sec==='allied_buff'?'own':'debuff'),h('h3',{style:'margin:16px 0 2px'},title),h('div',{class:'small soft',...P('note')},note),h('div',{class:'scroll'},h('table',{class:'buffs'},h('thead',{},h('tr',{},h('th'),['Attack','Defense','HP'].map(x=>h('th',{class:'n',colspan:2,...P(x.toLowerCase())},x))),h('tr',{},h('th',{},'Type'),['attack','defense','hp'].map(st=>SIDES.map(s=>h('th',{class:'n',...P(st)},h('span',{class:'dot',style:'background:'+COL[s]}),cap1(s)))))),
