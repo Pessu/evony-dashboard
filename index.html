@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Evony reports</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--page:#f5f5f3;--card:#fff;--ink:#191919;--soft:#666;--line:#e2e2de;--hover:#f0f0ec;--def:#257de0;--att:#f47230;--good:#0aac23;--warn:#fbb315;--bad:#dc3c3d;--btn:#1b64be;--btnink:#fff;--link:#1757ac;--net:#6a4ce2;--cap:#e60000;--won:#089c1f;--win:#a6f2b2;--winnet:#5a3bd0;--wincap:#c80000}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#101010;--card:#191919;--ink:#efefef;--soft:#9c9c9c;--line:#303030;--hover:#242424;--def:#338ced;--att:#e76624;--btn:#2370cd;--link:#84b9f3;--net:#a99bf3;--cap:#ff4d4d;--won:#2ecc4a;--win:#0b4a1b;--winnet:#cfc6ff;--wincap:#ff7575}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 14px}
+button:hover{background:var(--hover)}button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--btn);border-color:var(--btn);color:var(--btnink);font-weight:600;padding:10px 18px}
+button.main:hover:not(:disabled){filter:brightness(1.1)}
+:focus-visible{outline:2px solid var(--def);outline-offset:2px}
+input,select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 10px;max-width:100%}
+a{color:var(--link)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:16px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:0}
+.soft{color:var(--soft)}.small{font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>.card{min-width:0}
+@media(max-width:1200px){.two.wide{grid-template-columns:1fr;gap:0}}
+@media(max-width:820px){.two{grid-template-columns:1fr;gap:0}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;font-size:13px;color:var(--soft);white-space:nowrap}tbody tr:last-child>*{border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.go{cursor:pointer}tr.go:hover{background:var(--hover)}
+.link{border:0;background:none;padding:0;color:var(--link);text-align:left}.link:hover{background:none;text-decoration:underline}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;flex:none}.dot.round{border-radius:50%}
+.tag{white-space:nowrap;font-size:13px}.tag i{font-style:normal;font-weight:700;margin-right:5px}
+.bar{display:flex;gap:2px;height:22px;margin:14px 0 8px}.bar span{min-width:2px;height:100%}.bar span:last-child{border-radius:0 4px 4px 0}
+.legend{display:grid;grid-template-columns:auto 1fr auto auto;gap:5px 10px;align-items:center}.legend .dot{margin:0}
+.net{color:var(--net);font-weight:600;margin-left:6px}.net.cap{color:var(--cap)}
+.won,.lost{color:var(--won);font-weight:700}.lost{color:var(--cap)}
+#rows tbody:not(:last-child) tr:last-child>*{border-bottom:1px solid var(--line)}#rows td:first-child,#rows td.title{white-space:nowrap}
+#rows tbody+.group::before,#rows .group+tbody::before{content:'';display:block;height:12px}
+.group tr>:first-child{box-shadow:inset 4px 0 var(--def)}.ghead th{background:var(--page);padding-left:16px}.ghead b{color:var(--ink);margin-right:14px}.ghead span{margin-right:14px}.group td:first-child{padding-left:16px}
+.score{display:flex;justify-content:space-between;gap:12px;margin:12px -8px 0;padding:6px 8px;border-radius:6px;font-variant-numeric:tabular-nums}.score b{font-size:17px}
+.gscore{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:4px}.ghead .gscore span{margin:0}.ghead .gscore .dot{margin-right:7px}.ghead .gscore b{margin:0}.gscore>span{padding:1px 6px}
+.type{display:inline-block;font-size:12px;font-weight:600;color:var(--soft);background:var(--page);border:1px solid var(--line);border-radius:5px;padding:0 6px;margin-top:3px}.types .type+.type{margin-left:4px}.types.head{margin-left:10px;vertical-align:3px}
+.views{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.views button{border:0;border-radius:0;background:var(--card)}.views button+button{border-left:1px solid var(--line)}.views button[aria-pressed=true]{background:var(--btn);color:var(--btnink);font-weight:600}.views button:focus-visible{outline-offset:-3px}
+.kind{display:inline-block;margin-left:12px;padding:2px 12px;border:1px solid var(--att);border-radius:99px;font-size:15px;font-weight:700;white-space:nowrap;vertical-align:2px}td .kind{margin:-3px 0;vertical-align:baseline}
+table.buffs{table-layout:fixed;min-width:1080px}table.buffs .n{text-align:left}table.buffs th:first-child{width:12%}
+.win{background:var(--win)}.win .net{color:var(--winnet)}.win .net.cap{color:var(--wincap)}span.win{color:var(--ink);padding:1px 6px;border-radius:4px}
+th.sec{color:var(--ink);font-weight:600;padding-top:18px}table.sum td,table.sum .n{padding-top:5px;padding-bottom:5px}
+.tier td{background:var(--page);font-size:14px}.tier td:first-child{padding-left:34px}
+table.people th,table.people td{padding-left:7px;padding-right:7px;font-size:14px}table.people th{font-size:13px}.l1 td{background:var(--page)}.l2 td{background:var(--page);color:var(--soft)}.l1 td:first-child{padding-left:28px}.l2 td:first-child{padding-left:52px}table.people .link{font-size:inherit}.l0 .link{font-weight:600}
+:root{--c-surv:#00b894;--c-kill:#f2a600;--c-fall:#ec4647}@media(prefers-color-scheme:dark){:root{--c-surv:#00a888;--c-kill:#d28e05;--c-fall:#eb6263}}
+.tierchart{display:block;width:100%;max-width:820px;margin:6px auto 0}.tierchart text{fill:var(--soft);font-size:12px}.tierchart .grid{stroke:var(--line)}.tierchart .pt{stroke:var(--card);stroke-width:1.5}.col line{stroke:var(--soft);opacity:0}.col rect{fill:transparent}.col:hover line{opacity:.7}
+.keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}.keys span{display:inline-flex;align-items:center;gap:6px}
+pre{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.nav{display:flex;gap:4px}.nav a{white-space:nowrap;padding:6px 12px;border-radius:8px;text-decoration:none;color:var(--soft)}.nav a:hover{background:var(--hover)}.nav a[aria-current]{color:var(--ink);font-weight:600;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+table.heat{min-width:900px;table-layout:fixed;border-collapse:separate;border-spacing:2px}table.heat th,table.heat td{border:0;padding:0;vertical-align:middle;text-align:center;font-size:13px}table.heat .none{font-size:12px}table.heat th:first-child{width:76px;text-align:left;color:var(--ink)}
+.cell{display:block;width:100%;border:0;border-radius:4px;padding:5px 0 3px;font-size:14px;line-height:1.2;font-variant-numeric:tabular-nums}.cell:hover{background-color:inherit;box-shadow:inset 0 0 0 2px var(--ink)}.cell[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}.cell small{display:block;font-size:11px;color:var(--soft)}
+.cell.few{border:1px dashed var(--soft);font-style:italic;padding:4px 0 2px}
+#tip{white-space:pre-line;position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:6px 10px;border-radius:6px;font-size:13px;z-index:9}
+</style><style id="simplecss"></style></head><body><main>
+<div class="row"><h1>Evony reports</h1><nav class="nav grow" aria-label="Pages"><a href="#" id="navlist">Reports</a><a href="#layers" id="navlayers">Tier performance</a></nav></div>
+<div id="view"></div></main><div id="tip" hidden></div>
+<script>
+const $=s=>document.querySelector(s), nf=new Intl.NumberFormat('en-US');
+function h(tag,props,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{})){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='style')e.style.cssText=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}e.append(...kids.flat(9).filter(x=>x!=null&&x!==false));return e}
+const short=n=>{if(typeof n!=='number')return n??'–';for(const[d,s]of[[1e9,'B'],[1e6,'M'],[1e3,'K']])if(Math.abs(n)>=d*(d>1e3?1:10))return(n/d).toFixed(n/d>=100?0:1).replace(/\.0$/,'')+s;return nf.format(n)};
+const full=v=>typeof v==='number'?nf.format(v):v??'–';
+const pct=(a,b)=>{if(!b)return'–';const p=100*a/b;return a&&p<.1?'<0.1%':a<b&&p>99.9?'>99.9%':p.toFixed(1).replace(/\.0$/,'')+'%'};
+const SIDES=['defender','attacker'],COL={defender:'var(--def)',attacker:'var(--att)'},cap1=s=>s[0].toUpperCase()+s.slice(1);
+const OUT=[['survived','Survived','var(--good)'],['wounded','Wounded','var(--warn)'],['killed','Killed','var(--bad)']];
+const tag=s=>s==='ok'?h('span',{class:'tag'},h('i',{style:'color:var(--good)'},'✓'),'Checked'):h('span',{class:'tag'},h('i',{style:'color:var(--bad)'},'!'),'Needs review');
+const who=d=>(d.alliance?`[${d.alliance}] `:'')+(d.player||'Unknown');
+async function api(p){const r=await fetch(p,{cache:'no-cache'});if(!r.ok)throw Error(r.status===404?'This report is not here.':'The data could not be loaded.');return r.json()}
+document.addEventListener('mousemove',e=>{const t=e.target.closest?.('[data-tip]'),b=$('#tip');b.hidden=!t;if(t){b.textContent=t.dataset.tip;b.style.left=Math.min(e.clientX+12,innerWidth-b.offsetWidth-8)+'px';b.style.top=e.clientY+16+'px'}});
+let list=[],find='',only='',type='';
+async function load(openId){try{list=await api('data/reports.json')}catch(e){$('#view').replaceChildren(h('div',{class:'card'},'The stored reports could not be read. '+e.message));return}
+ if(openId&&location.hash.slice(1)!==openId)location.hash=openId;else route()}
+function size(d){const t=d.survived+d.wounded+d.killed+d.deserter;return h('td',{class:'n','data-tip':full(t)+' troops at the start of the battle'},short(t))}
+const outcome=r=>{for(const t of[r.title,r.result]){if(/\b(lost|loss|fail\w*|defeat\w*)\b/i.test(t||''))return'lost';if(/\b(won|win|victory|success\w*)\b/i.test(t||''))return'won'}return null};
+const side=r=>/\bdefen[cs]/i.test(r.title||'')?'defense':/\b(attack|offen[cs]|rally|rallies|conquer|assault)/i.test(r.title||'')?'attack':'report';
+const TYPES={svs:'SvS',battlefield:'Battlefield',normal:'Normal',unclear:'Type unclear'},battle=r=>r.battle;
+const isType=(r,t)=>t==='bufftest'?!!r.buff_test:battle(r)===t;
+const typeTags=r=>[battle(r)!=='normal'&&h('span',{class:'type','data-p':'type'},TYPES[battle(r)]),r.buff_test&&h('span',{class:'type','data-p':'type'},'Buff test')].filter(Boolean);
+const GAP=120,secs=r=>Date.parse(r.timestamp.replace(' ','T')+'Z')/1000;
+function groups(rs){const out=[],open={};for(const r of[...rs].sort((a,b)=>b.timestamp.localeCompare(a.timestamp))){const k=battle(r)+side(r)+!!r.buff_test,g=open[k];if(g&&secs(g[g.length-1])-secs(r)<GAP)g.push(r);else out.push(open[k]=[r])}return out}
+function groupScore(g){const ok=g.filter(r=>SIDES.every(s=>r[s].score!=null)),t=SIDES.map(s=>ok.reduce((a,r)=>a+r[s].score,0));if(!ok.length)return null;
+ return h('div',{class:'gscore'},'Combined server war scores',SIDES.map((s,i)=>h('span',{class:t[i]>t[1-i]?'win':null},h('span',{class:'dot',style:'background:'+COL[s]}),cap1(s)+' ',h('b',{},full(t[i])))),ok.length<g.length?h('span',{},`from ${ok.length} of ${g.length} reports, the rest show no score`):null)}
+function groupHead(g,shown){const n=k=>g.filter(r=>outcome(r)===k).length,t=secs(g[0])-secs(g[g.length-1]),last=g[0].timestamp,first=g[g.length-1].timestamp;
+ return h('tr',{class:'ghead'},h('th',{colspan:9,scope:'rowgroup'},h('b',{},`${g.length} ${g[0].buff_test?'buff test':(['unclear','normal'].includes(battle(g[0]))?'':TYPES[battle(g[0])]+' ')+side(g[0])}s in ${t<60?t+' s':Math.floor(t/60)+' min'+(t%60?' '+t%60+' s':'')}`),h('span',{},`${first} to ${last.slice(0,10)===first.slice(0,10)?last.slice(11):last}`),n('won')?h('span',{class:'won'},n('won')+' won'):null,n('lost')?h('span',{class:'lost'},n('lost')+' lost'):null,shown<g.length?h('span',{},`${shown} shown`):null,groupScore(g)))}
+function drawRows(){const f=find.toLowerCase(),match=r=>(!type||isType(r,type))&&(!only||r.status!=='ok')&&(!f||SIDES.some(s=>[who(r[s]),...r[s].allies].join(' ').toLowerCase().includes(f))||r.timestamp.includes(f)||r.attack?.name.toLowerCase().includes(f));let count=0;
+ const row=r=>h('tr',{class:'go',onclick:()=>{location.hash=r.id}},h('td',{class:'n',style:'text-align:left'},h('button',{class:'link'},r.timestamp)),h('td',{class:'title'},h('span',{class:outcome(r)},r.title||'–'),h('div',{class:'types'},typeTags(r))),h('td',{},r.attack?h('span',{class:'kind','data-tip':r.attack.tip},r.attack.name):'–'),SIDES.map(s=>[h('td',{},who(r[s]),r[s].allies.length?h('div',{class:'small soft'},'with '+r[s].allies.map(n=>n||'Unknown').join(', ')):null),size(r[s])]),h('td',{},tag(r.status)));
+ $('#rows').replaceChildren($('#rows').tHead,...groups(list).flatMap(g=>{const m=g.filter(match);count+=m.length;return m.length?[h('tbody',{class:g.length>1?'group':null},g.length>1?groupHead(g,m.length):null,m.map(row))]:[]}));
+ $('#none').hidden=count>0}
+function drawList(){if(!list.length){$('#view').replaceChildren(h('div',{class:'card'},'No reports are stored yet.'));return}
+ $('#view').replaceChildren(h('section',{class:'card'},h('div',{class:'row',style:'margin-bottom:10px'},h('h2',{class:'grow',style:'margin:0'},`Stored reports (${list.length})`),
+  h('select',{'aria-label':'Battle type',onchange:e=>{type=e.target.value;drawRows()}},[['','All battles'],...Object.entries(TYPES).filter(([v])=>v!=='unclear'||v===type||list.some(r=>battle(r)===v)).flatMap(e=>e[0]==='normal'?[e,['bufftest','\u2003Buff test']]:[e])].map(([v,t])=>h('option',{value:v,selected:v===type},`${t} (${v?list.filter(r=>isType(r,v)).length:list.length})`))),
+  h('input',{type:'search',placeholder:'Player, date or attack','aria-label':'Find reports',value:find,oninput:e=>{find=e.target.value;drawRows()}})),
+  h('div',{class:'scroll'},h('table',{id:'rows'},h('thead',{},h('tr',{},h('th',{},'Date'),h('th',{},'Report'),h('th',{},'Attack'),h('th',{},'Defender'),h('th',{class:'n'},'Troop size'),h('th',{},'Attacker'),h('th',{class:'n'},'Troop size'),h('th',{},'Status'))))),
+  h('div',{id:'none',class:'soft',hidden:true},'No report matches.')));drawRows()}
+const SIMPLE_HIDES=['sides.deserter','summary.summary.holy_palace_troop_soul','summary.reinforcements.holy_palace_troop_soul','summary.summary.deserter','summary.reinforcements.deserter','summary.summary.captured','summary.summary.turned_death_to_survival','summary.summary.turned_death_to_wounded',
+ 'summary.assistant_general','summary.main_general.status'];
+let view='simple';try{if(localStorage.getItem('evony-report-view')==='advanced')view='advanced'}catch{}
+function applyView(){document.body.classList.toggle('simple',view==='simple');$('#simplecss').textContent=SIMPLE_HIDES.map(p=>`.simple [data-p~="${p}"]`).join(',')+(SIMPLE_HIDES.length?'{display:none!important}':'');
+ document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===view)))}
+const viewButtons=()=>h('div',{class:'views',role:'group','aria-label':'View'},['simple','advanced'].map(v=>h('button',{'data-v':v,'aria-pressed':String(v===view),onclick:()=>{view=v;try{localStorage.setItem('evony-report-view',v)}catch{}applyView()}},cap1(v))));
+const kindOf=t=>t.split(' ')[0].toLowerCase();
+const FORCE=['survived','wounded','killed'],sum=(us,f)=>us.reduce((a,u)=>a+(u[f]||0),0);
+const num=v=>{if(typeof v==='number')return v;const m=/^([\d.]+)([KMB]?)$/.exec(v||'');return m?m[1]*{'':1,K:1e3,M:1e6,B:1e9}[m[2]]:null};
+const score=(r,s,secs)=>{const v=secs.map(x=>num(r[s][x]?.server_war_scores)).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0):null};
+const leads=(r,s,secs)=>{const a=score(r,s,secs),b=score(r,SIDES[1-SIDES.indexOf(s)],secs);return a!=null&&b!=null&&a>b};
+const BOTH=['summary','reinforcements'];
+function sideCard(r,s){const d=r[s],t={};for(const f of[...FORCE,'deserter'])t[f]=['summary','reinforcements'].reduce((a,x)=>a+(+d[x]?.[f]||0),0);
+ const all=FORCE.reduce((a,f)=>a+t[f],t.deserter);
+
+ return h('section',{class:'card'},h('div',{class:'small soft'},h('span',{class:'dot',style:'background:'+COL[s]}),cap1(s)),h('h2',{style:'margin:2px 0 0;overflow-wrap:anywhere'},who(d)),
+  h('div',{class:'soft small','data-p':'sides.place'},`Power ${d.power??'–'}`),
+  score(r,s,BOTH)!=null&&h('div',{class:leads(r,s,BOTH)?'score win':'score','data-p':'sides.score','data-tip':BOTH.map((x,i)=>['Main army ','reinforcements '][i]+full(r[s][x]?.server_war_scores)).join(', ')},h('span',{},'Combined server war scores'),h('b',{},full(score(r,s,BOTH)))),
+  h('div',{class:'bar','data-p':'sides.bar',role:'img','aria-label':OUT.map(([f,l])=>`${l} ${pct(t[f],all)}`).join(', ')},OUT.filter(([f])=>t[f]).map(([f,l,c])=>h('span',{style:`flex:${t[f]/all} 0 0;background:${c}`,'data-tip':`${l}: ${full(t[f])} (${pct(t[f],all)})`}))),
+  h('div',{class:'legend'},OUT.map(([f,l,c])=>{const p='sides.'+f;return[h('span',{class:'dot',style:'background:'+c,'data-p':p}),h('span',{'data-p':p},l),h('span',{class:'n','data-p':p},full(t[f])),h('span',{class:'n soft','data-p':p},pct(t[f],all))]}),t.deserter>0&&['','Deserters',full(t.deserter),pct(t.deserter,all)].map((x,i)=>h('span',{class:['','','n','n soft'][i],'data-p':'sides.deserter'},x)),['','Total troops',full(all),''].map((x,i)=>h('span',{class:i===2?'n':null,'data-p':'sides.total'},x))))}
+const SUMMARY=[['summary','Main army',[['server_war_scores','Server war scores'],['total_troops','Total troops'],['survived','Survived'],['wounded','Wounded'],['killed','Killed'],['deserter','Deserters'],['captured','Captured'],['lost_power','Lost power'],['holy_palace_troop_soul','Holy Palace troop soul'],['turned_death_to_survival','Turned death to survival'],['turned_death_to_wounded','Turned death to wounded']]],
+ ['reinforcements','Reinforcements',[['server_war_scores','Server war scores'],['troop_amount','Total troops'],['survived','Survived'],['wounded','Wounded'],['killed','Killed'],['deserter','Deserters'],['lost_power','Lost power'],['holy_palace_troop_soul','Holy Palace troop soul']]],
+ ['main_general','Main general',[['name','Name'],['level','Level'],['power','Power'],['star_level','Stars'],['status','Status']]],
+ ['assistant_general','Assistant general',[['name','Name'],['level','Level'],['power','Power'],['star_level','Stars'],['status','Status']]]];
+function summaryCard(r){return h('section',{class:'card','data-p':'summary'},h('h2',{style:'margin:0 0 4px'},'Summary'),h('div',{class:'scroll'},h('table',{class:'sum'},h('thead',{},h('tr',{},h('th'),SIDES.map(s=>h('th',{class:'n'},h('span',{class:'dot',style:'background:'+COL[s]}),cap1(s))))),
+ SUMMARY.filter(([sec])=>SIDES.some(s=>Object.keys(r[s][sec]||{}).length)).map(([sec,title,fs])=>h('tbody',{'data-p':'summary.'+sec},h('tr',{},h('th',{class:'sec',colspan:3,scope:'rowgroup'},title)),fs.filter(([f])=>SIDES.some(s=>r[s][sec]?.[f]!=null)).map(([f,l])=>h('tr',{'data-p':`summary.${sec}.${f}`},h('td',{},l),SIDES.map(s=>h('td',{class:f==='server_war_scores'&&leads(r,s,[sec])?'n win':'n'},full(r[s][sec]?.[f]))))))))))}
+const ORDER=['Ground Troop','Ranged Troop','Mounted Troop','Siege Machine'];
+const isTroop=u=>u.category==='troop',fallen=us=>sum(us,'wounded')+sum(us,'killed');
+const troopsOf=(r,s)=>r[s].players.flatMap(p=>p.units).filter(isTroop);
+function troopCard(r,s){const own=p=>p.units.filter(u=>u.category!=='trap'),ps=r[s].players;
+ const any=f=>SIDES.some(x=>r[x].players.some(p=>own(p).some(u=>u[f]))),start=us=>['survived','wounded','killed','deserter'].reduce((a,g)=>a+sum(us,g),0);
+ const cnt=us=>us.length&&us.every(u=>u.category==='tower')&&!us.player?us:us.filter(isTroop),COLS=[['initial','Initial',us=>full(start(cnt(us)))],['survived','Survived',us=>full(sum(cnt(us),'survived'))],
+  any('wounded')&&['wounded','Wounded',us=>full(sum(cnt(us),'wounded'))],any('killed')&&['killed','Killed',us=>full(sum(cnt(us),'killed'))],['rate','Survival rate',us=>us.some(isTroop)?pct(sum(cnt(us),'survived'),start(cnt(us))):'–'],
+  ['killing','Kills',us=>full(sum(us,'killing'))],['ratio','Kills per troop',us=>us.some(isTroop)&&start(cnt(us))?(sum(us,'killing')/start(cnt(us))).toFixed(2):'–']].filter(Boolean);
+ const people=[...(ps.length>1?[['Whole army','all players',ps.flatMap(own)]]:[]),...ps.map((p,i)=>[p.name||'Unknown',i?'reinforcement':'leader',Object.assign(own(p),{player:true})])];
+ const body=h('tbody'),open=new Set(ps.length>1?[]:['0']);
+ function draw(focus){const out=[],cells=us=>COLS.map(([f,,get])=>h('td',{class:'n','data-p':'troops.'+f},get(us)));
+  const row=(key,label,note,us,level,more,p)=>{const o=open.has(key);out.push(h('tr',{class:'l'+level,'data-p':p},h('td',{},more?h('button',{class:'link','aria-expanded':String(o),'data-k':key,onclick:()=>{o?open.delete(key):open.add(key);draw(key)}},(o?'▾ ':'▸ ')+label):label,note&&h('span',{class:'soft small'},' '+note)),cells(us)));return o};
+  people.forEach(([name,role,us],i)=>{if(!row(String(i),name,role,us,0,us.length,'troops.player'))return;
+   for(const t of[...new Set(us.map(u=>u.type))].sort((a,b)=>(ORDER.indexOf(a)+99)%99-(ORDER.indexOf(b)+99)%99||a.localeCompare(b))){const x=us.filter(u=>u.type===t),k=i+'|'+t,p='troops.'+kindOf(t);
+    if(row(k,t.replace(/ (Troop|Machine)$/,''),'',x,1,true,p))for(const n of[...new Set(x.map(u=>u.tier))].sort((a,b)=>b-a))row(k+'|'+n,(x[0].category==='tower'?'Level ':'Tier ')+n,'',x.filter(u=>u.tier===n),2,false,'troops.tiers '+p)}});
+  body.replaceChildren(...out);if(focus!=null)[...body.querySelectorAll('.link')].find(b=>b.dataset.k===focus)?.focus()}
+ draw();return h('section',{class:'card','data-p':'troops'},h('h3',{style:'margin-bottom:8px'},h('span',{class:'dot',style:'background:'+COL[s]}),cap1(s)+' troops'),
+  troopsOf(r,s).length?null:h('p',{class:'soft'},'No troops'),
+  h('div',{class:'scroll'},h('table',{class:'people'},h('thead',{},h('tr',{},h('th',{},'Player'),COLS.map(([f,l])=>h('th',{class:'n','data-p':'troops.'+f},l)))),body)))}
+function svg(tag,a,...kids){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(a||{}))if(v!=null)e.setAttribute(k,v);e.append(...kids.flat(9).filter(x=>x!=null&&x!==false));return e}
+const LINES=[['survived','Survived','var(--c-surv)','circle'],['kills','Kills','var(--c-kill)','up'],['fallen','Fallen','var(--c-fall)','diamond']];
+const MARK={circle:(x,y)=>`M${x-4} ${y}a4 4 0 1 0 8 0a4 4 0 1 0-8 0`,up:(x,y)=>`M${x} ${y-5}l5 9h-10z`,diamond:(x,y)=>`M${x} ${y-5.5}l5.5 5.5l-5.5 5.5l-5.5-5.5z`};
+const axisTop=m=>{const raw=(m||1)/5,p=10**Math.floor(Math.log10(raw));return 5*p*[1,1.5,2,2.5,3,4,5,6,8,10].find(k=>k*p>=raw*.9999)};
+function tierCard(r,s){const us=troopsOf(r,s),by=n=>{const x=us.filter(u=>u.tier===n);return{tier:n,survived:sum(x,'survived'),kills:sum(x,'killing'),fallen:fallen(x)}};
+ const head=h('h3',{class:'grow'},h('span',{class:'dot',style:'background:'+COL[s]}),cap1(s)+', details by tier'),known=us.map(u=>u.tier).filter(n=>n>0);
+ if(!known.length)return h('section',{class:'card','data-p':'tiers'},head,h('p',{class:'soft'},'No troops'));
+ const lo=Math.min(...known),hi=Math.max(...known),all=Array.from({length:hi-lo+1},(_,i)=>by(lo+i)),peak=d=>Math.max(...d.map(x=>Math.max(x.survived,x.kills,x.fallen)));
+ const huge=lo===1&&all.length>2&&peak(all.slice(0,1))>4*peak(all.slice(1));let with1=!huge;
+ const box=h('div'),note=h('p',{class:'small soft',style:'margin:6px 0 0'}),btn=huge&&h('button',{onclick:()=>{with1=!with1;draw()}});
+ function draw(){const d=with1?all:all.slice(1),W=560,H=320,L=52,R=14,T=26,B=40,top=axisTop(peak(d)),x=i=>L+14+(W-L-R-28)*(d.length>1?i/(d.length-1):.5),y=v=>H-B-(H-T-B)*v/top,step=(W-L-R-28)/Math.max(1,d.length-1);
+  box.replaceChildren(svg('svg',{viewBox:`0 0 ${W} ${H}`,class:'tierchart',role:'img','aria-label':`${cap1(s)}, details by tier. The same numbers are in the troops table when you open a player and a troop type.`},
+   [0,1,2,3,4,5].map(k=>{const yy=H-B-(H-T-B)*k/5;return[svg('line',{x1:L,x2:W-R,y1:yy,y2:yy,class:'grid'}),svg('text',{x:L-7,y:yy+4,'text-anchor':'end'},short(top*k/5))]}),
+   svg('text',{x:4,y:13},'Troops'),
+   d.map((o,i)=>svg('text',{x:x(i),y:H-B+18,'text-anchor':'middle'},'T'+o.tier)),svg('text',{x:(L+W-R)/2,y:H-4,'text-anchor':'middle'},'Tier'),
+   LINES.map(([f,,c,m])=>[svg('path',{d:d.map((o,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(o[f]).toFixed(1)).join(''),fill:'none',stroke:c,'stroke-width':2,'stroke-linejoin':'round'}),d.map((o,i)=>svg('path',{d:MARK[m](+x(i).toFixed(1),+y(o[f]).toFixed(1)),fill:c,class:'pt'}))]),
+   d.map((o,i)=>svg('g',{class:'col'},svg('line',{x1:x(i),x2:x(i),y1:T,y2:H-B}),svg('rect',{x:x(i)-step/2,y:T,width:step,height:H-T-B+22,'data-tip':[`Tier ${o.tier}`,...LINES.map(([f,l])=>`${l}: ${full(o[f])}`)].join('\n')})))));
+  if(btn){btn.textContent=with1?'Leave out T1':'Show T1';const t=all[0];note.textContent=with1?'':`T1 is left out so the other tiers can be read. T1: ${full(t.survived)} survived, ${full(t.kills)} kills, ${full(t.fallen)} fallen.`}}
+ draw();return h('section',{class:'card','data-p':'tiers'},h('div',{class:'row'},head,btn),h('div',{class:'keys small'},LINES.map(([,l,c,m])=>h('span',{},svg('svg',{width:22,height:12,viewBox:'0 0 22 12','aria-hidden':'true'},svg('path',{d:'M0 6H22',stroke:c,'stroke-width':2}),svg('path',{d:MARK[m](11,6),fill:c})),l))),box,note)}
+const actual=(buff,debuff)=>Math.max(buff+debuff,buff-Math.abs(buff)/2);
+function buffCard(r){const get=(s,sec,u,st)=>r[s].buffs.find(b=>b.section===sec&&b.unit===u&&b.stat===st)?.percent,f=v=>v==null?'–':(v>0?'+':'')+nf.format(v)+'%';
+ const P=st=>({'data-p':'buffs.'+st}),part=(sec,title,note)=>h('div',P(sec==='allied_buff'?'own':'debuff'),h('h3',{style:'margin:16px 0 2px'},title),h('div',{class:'small soft',...P('note')},note),h('div',{class:'scroll'},h('table',{class:'buffs'},h('thead',{},h('tr',{},h('th'),['Attack','Defense','HP'].map(x=>h('th',{class:'n',colspan:2,...P(x.toLowerCase())},x))),h('tr',{},h('th',{},'Type'),['attack','defense','hp'].map(st=>SIDES.map(s=>h('th',{class:'n',...P(st)},h('span',{class:'dot',style:'background:'+COL[s]}),cap1(s)))))),
+  h('tbody',{},ORDER.map(u=>h('tr',P(kindOf(u)),h('td',{},u),['attack','defense','hp'].map(st=>{const v=SIDES.map(s=>get(s,sec,u,st));
+   const debuff=i=>get(SIDES[1-i],'enemy_debuff',u,st),nets=v.map((x,i)=>x!=null&&debuff(i)!=null?actual(x,debuff(i)):null);
+   return v.map((x,i)=>{
+   if(sec!=='allied_buff')return h('td',{class:'n',...P(st)},x!=null&&v[1-i]!=null&&Math.abs(x)>Math.abs(v[1-i])?h('b',{},f(x)):f(x));
+   const d=debuff(i),net=nets[i],capped=net!=null&&-d>=Math.floor(x/2);
+   const win=net!=null&&nets[1-i]!=null&&net>nets[1-i];
+   return h('td',{class:win?'n win':'n',...P(st),'data-tip':net!=null&&`${f(x)} buff, ${f(d)} from the ${SIDES[1-i]}'s debuff${capped?', the 50% limit is reached':''}${win?'. Higher than the '+SIDES[1-i]:''}`},h('span',P('raw'),f(x)),net!=null&&h('span',{class:capped?'net cap':'net',...P('actual')},`(${net>0?'+':''}${nf.format(net)})`))})})))))));
+ return h('section',{class:'card','data-p':'buffs'},h('h2',{style:'margin:0'},'Buffs'),part('allied_buff','Buff for own troops',['In parentheses, ',h('span',{class:'net',style:'margin:0'},'the actual buff'),' after the other side\'s debuff, which can take away at most half. ',h('span',{class:'net cap',style:'margin:0'},'Red'),' means that limit is reached. ',h('span',{class:'win'},'Green'),' marks the side with the higher actual buff.']),part('enemy_debuff','Debuff against enemy troops','The stronger side is in bold.'))}
+async function drawReport(id){let r;try{r=await api('data/report/'+encodeURIComponent(id)+'.json')}catch(e){if(location.hash.slice(1)===id)$('#view').replaceChildren(h('div',{class:'card'},e.message+' ',h('a',{href:'#'},'All reports')));return}
+ if(location.hash.slice(1)!==id)return;const at=r.attack;
+ $('#view').replaceChildren(...[h('div',{class:'row',style:'margin-top:22px'},h('div',{class:'grow'},h('a',{href:'#'},'← All reports'),h('h2',{style:'font-size:20px;margin:6px 0 0'},r.title||'Battle report',at&&h('span',{class:'kind','data-tip':at.tip,'data-p':'attack'},at.name),h('span',{class:'types head'},typeTags(r))),h('div',{class:'soft','data-p':'result'},[r.result,r.timestamp].filter(Boolean).join(', '))),h('span',{'data-p':'status'},tag(r.status)),viewButtons()),
+  h('div',{class:'two','data-p':'sides'},SIDES.map(s=>sideCard(r,s))),summaryCard(r),SIDES.map(s=>troopCard(r,s)),h('div',{class:'two wide','data-p':'tiers'},SIDES.map(s=>tierCard(r,s))),buffCard(r),h('p',{class:'small soft','data-p':'captured'},'Captured '+r.captured_at.replace('T',' '))].flat().filter(Boolean))}
+const FEW=3,TINY=1000,KINDS=['Ranged','Mounted','Ground','Siege'],LTYPES=['Ground','Ranged','Mounted','Siege'];
+const L={kind:null,battle:'',size:'',player:null,scale:'raw',pick:null};
+const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length?s.length%2?s[m]:(s[m-1]+s[m])/2:null};
+const dec=v=>v==null?'':v>=10||v===0?nf.format(Math.round(v)):v<.1?'<0.1':v.toFixed(1),per=x=>1000*x.kills/x.initial;
+function share(b,x,f){const t=b.layers.reduce((a,y)=>a+y[f],0);return t?100*x[f]/t:null}
+function relative(b,x){const m=median(b.layers.filter(y=>y.type===x.type).map(per));return m?per(x)/m:null}
+const METRICS=[
+ {id:'kills',title:()=>L.scale==='raw'?'Kills per 1,000 troops':'Kills compared with the same type',note:()=>L.scale==='raw'?'How well a layer fights for its size.':'1 is the middle tier of that type in the same battle, 2 is twice as many kills per troop. Evens out bloodier and calmer battles.',color:'--def',get:(b,x)=>L.scale==='raw'?per(x):relative(b,x),show:dec},
+ {id:'loss',title:()=>'Losses',note:()=>'Part of the layer that was killed or wounded.',color:'--bad',max:100,get:(b,x)=>100*x.lost/x.initial,show:v=>dec(v)+'%'},
+ {id:'lshare',title:()=>'Share of your losses',note:()=>'Which layers take the damage for the rest.',color:'--bad',max:100,get:(b,x)=>share(b,x,'lost'),show:v=>dec(v)+'%'},
+ {id:'kshare',title:()=>'Share of your kills',note:()=>'Where your kills come from.',color:'--def',max:100,get:(b,x)=>share(b,x,'kills'),show:v=>dec(v)+'%'}];
+async function drawLayers(){let all;const here=()=>location.hash==='#layers';try{all=await api('data/layers.json')}catch(e){if(here())$('#view').replaceChildren(h('div',{class:'card'},'The defense reports could not be read. '+e.message));return}
+ if(!here())return;
+ const count=(xs,f)=>{const n={};for(const x of xs)n[f(x)]=(n[f(x)]||0)+1;return n},most=n=>Object.keys(n).sort((a,b)=>n[b]-n[a])[0];
+ const good=all.filter(b=>b.status==='ok'&&b.kind&&b.layers.length),left=all.length-good.length,players=count(good,b=>b.player);
+ if(!good.length){$('#view').replaceChildren(h('div',{class:'card'},all.length?'None of the stored defense reports can be used yet. They need review, or show no troops.':'No defense reports are stored yet.'));return}
+ if(!players[L.player])L.player=most(players);
+ const box=h('div');
+ const pickBox=(label,key,opts)=>h('select',{'aria-label':label,onchange:e=>{L[key]=e.target.value;L.pick=null;draw()}},opts.map(([v,t])=>h('option',{value:v,selected:L[key]===v},t)));
+ function draw(focus){
+  const mine=good.filter(b=>b.player===L.player),base=mine.filter(b=>(!L.battle||b.battle===L.battle)&&(!L.size||(L.size==='rally')===b.rally)),kinds=count(base,b=>b.kind);
+  if(!L.kind||!mine.some(b=>b.kind===L.kind))L.kind=most(count(mine,b=>b.kind));
+  const bs=base.filter(b=>b.kind===L.kind),top=Math.max(0,...bs.flatMap(b=>b.layers.map(x=>x.tier))),tiers=Array.from({length:top},(_,i)=>top-i);
+  const times=bs.map(secs).sort((a,b)=>a-b),occ=times.filter((t,i)=>!i||t-times[i-1]>=GAP).length,pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+  const cellsOf=(t,k)=>bs.flatMap(b=>b.layers.filter(x=>x.type===t&&x.tier===k).map(x=>({b,x})));
+  const whyEmpty=(t,k)=>{const who=[...new Set(bs.flatMap(b=>b.helpers.filter(x=>x.type===t&&x.tier===k).map(x=>x.name||'Unknown')))];return who.length?`none of your own troops, only reinforcements from ${who.join(', ')}. This page leaves reinforcements out.`:'no troops of your own or from reinforcements.'};
+  const spans=ks=>{const o=[];for(const k of[...ks].sort((a,b)=>a-b)){const e=o[o.length-1];e&&e[1]===k-1?e[1]=k:o.push([k,k])}return o.map(([a,b])=>a===b?'T'+a:`T${a}–T${b}`).join(', ')};
+  const empty=()=>LTYPES.flatMap(t=>{const by={};for(const k of tiers)if(!cellsOf(t,k).length)(by[whyEmpty(t,k)]??=[]).push(k);return Object.entries(by).map(([w,ks])=>h('p',{style:'margin:6px 0 0'},h('b',{},`${t} ${spans(ks)}: `),w))});
+  const grid=m=>{const v={};for(const t of LTYPES)for(const k of tiers){const a=cellsOf(t,k).map(({b,x})=>m.get(b,x)).filter(y=>y!=null);if(a.length)v[t+k]=[median(a),a.length,median(cellsOf(t,k).map(c=>c.x.initial))<TINY]}
+   const max=m.max||Math.max(0,...Object.values(v).map(a=>a[0]))||1;
+   return h('section',{class:'card'},h('div',{class:'row'},h('div',{class:'grow',style:'min-width:240px'},h('h2',{style:'margin:0'},m.title()),h('div',{class:'small soft'},m.note())),
+     m.id==='kills'&&h('div',{class:'views',role:'group','aria-label':'Kills shown as'},[['raw','Per 1,000'],['rel','Against its type']].map(([s,n])=>h('button',{'aria-pressed':String(L.scale===s),onclick:()=>{L.scale=s;draw()}},n)))),
+    h('div',{class:'scroll',style:'margin-top:10px'},h('table',{class:'heat'},h('thead',{},h('tr',{},h('th'),tiers.map(k=>h('th',{scope:'col'},'T'+k)))),h('tbody',{},LTYPES.map(t=>h('tr',{},h('th',{scope:'row'},t),tiers.map(k=>{const c=v[t+k];if(!c)return h('td',{class:'soft none','data-tip':`${t} T${k}: ${whyEmpty(t,k)}`},'none');const id=t+' '+k;
+     return h('td',{},h('button',{class:c[1]<FEW||c[2]?'cell few':'cell','data-c':m.id+id,'aria-pressed':String(L.pick===id),'aria-label':`${t} T${k}: ${m.show(c[0])}, ${pl(c[1],'battle')}${c[2]?', very few troops':''}`,'data-tip':`${t} T${k}: ${m.show(c[0])}, from ${pl(c[1],'battle')}.${c[2]?' Very few troops, so rates mean little.':''} Click for each battle.`,
+      style:`background:color-mix(in srgb,var(${m.color}) ${Math.round(50*Math.sqrt(Math.min(1,c[0]/max)))}%,var(--card))`,onclick:()=>{L.pick=L.pick===id?null:id;draw(m.id+id);if(L.pick)$('#layer')?.scrollIntoView({block:'nearest'})}},m.show(c[0]),h('small',{},c[1]+(c[2]?' · tiny':''))))})))))))};
+  const detail=()=>{if(!L.pick)return null;const[t,k]=L.pick.split(' '),cs=cellsOf(t,+k);if(!cs.length)return null;
+   return h('section',{class:'card',id:'layer'},h('div',{class:'row'},h('h2',{class:'grow',style:'margin:0'},`${t} T${k} in each battle`),h('button',{onclick:()=>{L.pick=null;draw()}},'Close')),h('div',{class:'scroll'},h('table',{},h('thead',{},h('tr',{},['Date','Attacker','Initial','Lost','Losses','Kills','Per 1,000'].map((x,i)=>h('th',{class:i>1?'n':null},x)))),
+    h('tbody',{},cs.map(({b,x})=>h('tr',{},h('td',{},h('a',{href:'#'+b.id},b.timestamp)),h('td',{},b.attacker||'Unknown'),[full(x.initial)+(x.initial<TINY?' (tiny)':''),full(x.lost),dec(100*x.lost/x.initial)+'%',full(x.kills),dec(per(x))].map(y=>h('td',{class:'n'},y))))))))};
+  box.replaceChildren(...[h('section',{class:'card'},h('div',{class:'row'},h('div',{class:'grow',style:'min-width:240px'},h('h2',{style:'margin:0'},'Tier performance'),h('div',{class:'soft'},`Troops of ${L.player||'Unknown'} when defending, without reinforcements. Attack reports are never included.`)),
+    Object.keys(players).length>1&&pickBox('Defender','player',Object.keys(players).map(p=>[p,`${p} (${players[p]})`])),
+    pickBox('Battle type','battle',[['','All battles'],...Object.entries(TYPES).filter(([v])=>v===L.battle||mine.some(b=>b.battle===v))]),pickBox('Solo or rally','size',[['','Solo and rally'],['solo','Solo only'],['rally','Rally only']])),
+   h('div',{class:'row',style:'margin-top:14px'},h('span',{},'Attacked by'),h('div',{class:'views',role:'group','aria-label':'Attack type'},KINDS.map(k=>h('button',{'aria-pressed':String(k===L.kind),disabled:!mine.some(b=>b.kind===k),onclick:()=>{L.kind=k;L.pick=null;draw()}},`${k} (${kinds[k]||0})`)))),
+   h('p',{style:'margin:14px 0 0'},bs.length?[h('b',{},pl(bs.length,'battle')),occ<bs.length?` on ${pl(occ,'separate occasion')}. Hits less than 2 minutes apart count as one occasion, because each starts with what the last one left.`:'.']:'No stored defense matches these filters.'),
+   empty(),
+   h('p',{class:'small soft',style:'margin:6px 0 0'},`Each cell is the middle value across battles, and the small number is how many battles it rests on. Dashed cells rest on fewer than ${FEW}, or are marked tiny because the layer usually had under ${nf.format(TINY)} troops, so don't trust them yet.`),
+   left>0&&h('p',{class:'small soft',style:'margin:6px 0 0'},`${pl(left,'defense report')} left out because ${left===1?'it needs':'they need'} review or ${left===1?'shows':'show'} no usable troops.`)),
+   ...(bs.length?[grid(METRICS[0]),grid(METRICS[1]),detail(),grid(METRICS[2]),grid(METRICS[3])]:[])].filter(Boolean));
+  if(focus)[...box.querySelectorAll('.cell')].find(e=>e.dataset.c===focus)?.focus({preventScroll:true})}
+ draw();$('#view').replaceChildren(box)}
+function route(){const id=decodeURIComponent(location.hash.slice(1));$('#navlist').ariaCurrent=id!=='layers'?'page':null;$('#navlayers').ariaCurrent=id==='layers'?'page':null;id==='layers'?drawLayers():id?drawReport(id):drawList()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+applyView();load();
+</script></body></html>
